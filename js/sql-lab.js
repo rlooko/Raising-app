@@ -425,6 +425,7 @@ const SQLLAB = (function () {
     { js: 'https://unpkg.com/sql.js@1.10.3/dist/sql-wasm.js', wasm: 'https://unpkg.com/sql.js@1.10.3/dist/sql-wasm.wasm' }
   ];
   const state = { mode: 'loading', db: null, err: '', rows: 0 };
+  let SQLite;
 
   function loadScript(src) {
     return new Promise((resolve, reject) => {
@@ -459,6 +460,7 @@ const SQLLAB = (function () {
         insertAll(db, 'p_bettings', ['bet_id', 'user_id', 'game', 'stake', 'payout', 'created_at'], LAB.bettings);
         insertAll(db, 'p_events', ['event_id', 'user_id', 'event_name', 'event_at'], LAB.events);
         insertAll(db, 'p_campaigns', ['campaign_id', 'creator', 'platform', 'spend', 'impressions', 'clicks', 'orders', 'revenue', 'started_at'], LAB.campaigns);
+        SQLite = SQL;
         state.db = db; state.mode = 'sqlite'; state.rows = LAB.events.length;
         return state;
       } catch (e) {
@@ -490,7 +492,11 @@ const SQLLAB = (function () {
     return { ok: false, cols: [], rows: [], ms: 0, msg: '엔진을 아직 불러오는 중이에요' };
   }
 
-  return { boot, run, state };
+  function createDatabase() {
+    return state.mode === 'sqlite' ? new SQLite.Database() : null;
+  }
+
+  return { boot, run, state, createDatabase };
 })();
 
 /* ── 5. JS 폴백 — 단일 테이블 SELECT (가볍게) ────────────────── */

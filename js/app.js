@@ -766,6 +766,7 @@ function openWorkshop() {
       <p class="hint">여기서는 딱 10분만 씁니다. 타이머를 누르고 시작하면 마을 시계탑이 켜져요.</p>`,
     actions: [
       { label: '닫기', onClick: closeSheet },
+      { label: 'SQL 첫 수업', onClick: () => SCHOOL_SQL.open() },
       { label: '10분 시작', kind: 'main', onClick: () => { closeSheet(); switchTab('today', true); focusReset(); focusStart(); } }
     ]
   });
