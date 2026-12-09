@@ -49,7 +49,7 @@ const SCHOOL_SQL = (() => {
     return date.toISOString().slice(0, 10);
   }
 
-  function read() {
+  function readLocal() {
     const stored = localStorage.getItem(key);
     if (stored === null) return { attended: null, step: 0 };
     const progress = JSON.parse(stored);
@@ -61,8 +61,14 @@ const SCHOOL_SQL = (() => {
     return progress;
   }
 
+  function read() {
+    const local = readLocal();
+    return globalThis.LEARNING_SYNC?.school(local) ?? local;
+  }
+
   function save(progress) {
     localStorage.setItem(key, JSON.stringify(progress));
+    globalThis.LEARNING_SYNC?.queueSchool();
   }
 
   function queryText(input) {
@@ -156,7 +162,7 @@ WHERE status = 'completed';</pre>
       } });
     }
     showSheet({
-      title: 'SQL 첫 수업', body: content + '<p class="hint">학교 진도는 이 브라우저에 저장돼요.</p>',
+      title: 'SQL 첫 수업', body: content + '<p class="hint">학교 진도는 기기에 저장돼요. 같은 계정으로 로그인하면 완료 상태를 다른 기기에서 불러올 수 있어요.</p>',
       actions, onOpen
     });
   }
@@ -177,5 +183,5 @@ WHERE status = 'completed';</pre>
   }
 
   document.getElementById('openSchoolSQL').addEventListener('click', open);
-  return { open };
+  return { open, readLocal };
 })();

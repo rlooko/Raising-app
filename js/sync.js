@@ -84,6 +84,8 @@ const SYNC = (function () {
     pending = false;
     let payload;
     try { payload = JSON.parse(JSON.stringify(S)); } catch (e) { return; }
+    if (payload.sql) delete payload.sql.lastRun;
+    if (payload.v3Career) delete payload.v3Career.memos;
     const stamp = Date.now();
     payload.updatedAt = stamp;
     payload.lastDeviceId = DEVICE_ID;
@@ -115,7 +117,14 @@ const SYNC = (function () {
     try {
       const runningHere = !!(typeof FOCUS !== 'undefined' && FOCUS && FOCUS.running);
       const remoteRunning = !!(remote.timer && remote.timer.running);
-      try { localStorage.setItem(KEY, JSON.stringify(remote)); } catch (e) { }
+      const localMemos = S.v3Career?.memos;
+      const state = { ...remote };
+      if (state.sql) {
+        state.sql = { ...state.sql };
+        delete state.sql.lastRun;
+      }
+      if (state.v3Career) state.v3Career = { ...state.v3Career, memos: localMemos || {} };
+      try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { }
       const next = loadState();
       next.updatedAt = Number(remote.updatedAt) || 0;
       next.lastDeviceId = remote.lastDeviceId || '';
@@ -188,6 +197,7 @@ const SYNC = (function () {
         console.warn('[타운] 동기화 구독 오류 — 이 기기에만 저장합니다.', (err && err.code) || err);
         paint('offline');
       });
+      window.dispatchEvent(new Event('town-cloud-ready'));
       if (pending) queue();
     } catch (e) {
       console.warn('[타운] 클라우드 동기화를 시작하지 못했어요. 기록은 이 기기에 저장됩니다.', e);
@@ -214,6 +224,7 @@ const SYNC = (function () {
           auth().onAuthStateChanged(function (u) {
             const prev = user;
             user = u || null;
+            if (user?.uid !== prev?.uid) window.dispatchEvent(new Event('town-account-changed'));
             if (!resolved) { resolved = true; clearTimeout(giveUp); resolve(user); return; }
             if (user && !prev) onLogin();
           });

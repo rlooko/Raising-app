@@ -503,7 +503,6 @@ function runSql() {
   const m = missionById(LAB_VIEW.mission);
   const res = SQLLAB.run(sql);
   S.sql.tries = (S.sql.tries || 0) + 1;
-  S.sql.lastRun = { sql, at: Date.now(), ok: !!res.ok };
   let grade = null;
   if (m && res.ok) {
     grade = gradeResult(m, res);
