@@ -276,7 +276,7 @@
   /* ── Firestore 동기화 (형제 필드 job·blog·goose) ─────────── */
   const SYNC = (function () {
     const CFG = {
-      apiKey: 'AIzaSyASwhf_PEgFLG6lyx8O9VO6Me-zJz3RPIA',
+      apiKey: 'AIzaSyA-gmSGNIQDU02MMPsnRhXACY-H69hhAvY',
       authDomain: 'yongeun-town.firebaseapp.com',
       projectId: 'yongeun-town',
       storageBucket: 'yongeun-town.firebasestorage.app',
